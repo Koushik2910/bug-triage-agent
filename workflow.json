@@ -1,0 +1,183 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "bug-triage",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -528,
+        -224
+      ],
+      "id": "8f3ba265-3ce6-4091-81f5-57aabbf0cad6",
+      "name": "Webhook",
+      "webhookId": "92a5f82a-e752-4947-9f8b-bbf5299a68a3"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a QA bug triage expert. Analyze the bug and respond with ONLY a JSON object with these exact fields: {\\\"severity\\\": \\\"critical/high/medium/low\\\", \\\"category\\\": \\\"UI/API/Performance/Security/Database\\\", \\\"priority\\\": \\\"P1/P2/P3\\\", \\\"assignee_team\\\": \\\"Frontend/Backend/DevOps/QA\\\", \\\"summary\\\": \\\"one line summary\\\", \\\"reason\\\": \\\"why this severity\\\"}\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"={{ 'Bug Title: ' + $json.body.issue.title + '\\\\nDescription: ' + $json.body.issue.body }}\"\n    }\n  ],\n  \"temperature\": 0.1,\n  \"max_tokens\": 500\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -208,
+        -224
+      ],
+      "id": "ff6ecaa8-3900-4c21-ac55-d51cdc67844e",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "qs7fY7xSerWOlj4L",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://api.github.com/repos/Koushik2910/qa-test-repo/issues/4",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"labels\": [\"={{ JSON.parse($('HTTP Request').item.json.choices[0].message.content).severity }}\"]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        0,
+        -224
+      ],
+      "id": "67c0616b-417e-4625-a846-6fee7887c16b",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "mOTTArwRDu4LnVKj",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.github.com/repos/Koushik2910/qa-test-repo/issues/4/comments",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"body\": \"🤖 AI Bug Triage Report\\n\\nSeverity: high\\nPriority: P2\\nCategory: UI\\nAssignee Team: Frontend\\n\\nSummary: Button not functional on mobile Safari\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        -224
+      ],
+      "id": "b6e85845-3560-4b94-9bea-2f8f2209362a",
+      "name": "HTTP Request2",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "mOTTArwRDu4LnVKj",
+          "name": "Header Auth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://sai4koushik.atlassian.net/rest/api/3/issue",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"fields\": {\n    \"project\": { \"key\": \"CRED1\" },\n    \"summary\": \"[Auto-Triaged] Button not working on mobile Safari\",\n    \"description\": {\n      \"type\": \"doc\",\n      \"version\": 1,\n      \"content\": [{\n        \"type\": \"paragraph\",\n        \"content\": [{\n          \"type\": \"text\",\n          \"text\": \"Severity: high | Priority: P2 | Category: UI | Team: Frontend | GitHub: https://github.com/Koushik2910/qa-test-repo/issues/4\"\n        }]\n      }]\n    },\n    \"issuetype\": { \"name\": \"Bug\" },\n    \"priority\": { \"name\": \"High\" }\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        -224
+      ],
+      "id": "bf20e7ae-2853-4033-b75f-01d2b8df9711",
+      "name": "HTTP Request3",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "FhPSmMGPqVm3xksc",
+          "name": "Unnamed credential"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "02b796ac-ebe2-46ba-9344-88bcb6ca46c0",
+  "meta": {
+    "instanceId": "b89eeb8a6d86455527fbfdfd8bbfc55953718e6cbd5cbe39f0c9e910bdf2e601"
+  },
+  "id": "Mjnv4DABxquiaBAc",
+  "tags": []
+}
